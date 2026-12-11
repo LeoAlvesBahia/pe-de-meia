@@ -1,0 +1,14 @@
+[project]
+name = "pe-de-meia"
+version = "0.1.0"
+description = "Track monthly income and expenses."
+readme = "README.md"
+authors = [
+    { name = "Leonardo Alves", email = "55108062+LeoAlvesBahia@users.noreply.github.com" }
+]
+requires-python = ">=3.15"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
