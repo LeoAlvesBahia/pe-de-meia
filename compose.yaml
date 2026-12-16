@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:19
+    environment:
+      # Local only: the port below is bound to 127.0.0.1.
+      POSTGRES_USER: pe_de_meia
+      POSTGRES_PASSWORD: pe_de_meia
+      POSTGRES_DB: pe_de_meia
+    volumes:
+      - db-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pe_de_meia -d pe_de_meia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
