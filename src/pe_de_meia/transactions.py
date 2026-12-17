@@ -1,6 +1,8 @@
+import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from pe_de_meia.db import get_session
@@ -8,6 +10,19 @@ from pe_de_meia.models import Transaction
 from pe_de_meia.schemas import TransactionCreate, TransactionRead
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
+
+# A month as year and month: 2026-12.
+MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+
+
+def month_bounds(month: str) -> tuple[datetime.date, datetime.date]:
+    """The first day of the month, and the first day of the month after it."""
+    first_day = datetime.date.fromisoformat(f"{month}-01")
+    if first_day.month == 12:
+        next_month = datetime.date(first_day.year + 1, 1, 1)
+    else:
+        next_month = datetime.date(first_day.year, first_day.month + 1, 1)
+    return first_day, next_month
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -24,3 +39,18 @@ async def create_transaction(
     session.add(transaction)
     await session.commit()
     return TransactionRead.model_validate(transaction)
+
+
+@router.get("")
+async def list_transactions(
+    month: Annotated[str, Query(pattern=MONTH_PATTERN)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> list[TransactionRead]:
+    first_day, next_month = month_bounds(month)
+    query = (
+        select(Transaction)
+        .where(Transaction.date >= first_day, Transaction.date < next_month)
+        .order_by(Transaction.date)
+    )
+    transactions = await session.scalars(query)
+    return [TransactionRead.model_validate(t) for t in transactions]
