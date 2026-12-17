@@ -54,3 +54,37 @@ async def test_create_transaction_rejects_unknown_kind(client: AsyncClient) -> N
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "kind"]
+
+
+async def test_list_transactions_returns_only_that_month_oldest_first(
+    client: AsyncClient,
+) -> None:
+    # Saved out of order, with one day on each side of December.
+    for date, description in [
+        ("2026-12-20", "Rent"),
+        ("2026-11-30", "Last day of November"),
+        ("2026-12-01", "Salary"),
+        ("2027-01-01", "First day of January"),
+    ]:
+        await client.post(
+            "/transactions",
+            json={
+                "amount": 1000,
+                "kind": "expense",
+                "date": date,
+                "description": description,
+            },
+        )
+
+    response = await client.get("/transactions", params={"month": "2026-12"})
+
+    assert response.status_code == 200
+    descriptions = [transaction["description"] for transaction in response.json()]
+    assert descriptions == ["Salary", "Rent"]
+
+
+async def test_list_transactions_rejects_an_invalid_month(client: AsyncClient) -> None:
+    response = await client.get("/transactions", params={"month": "2026-13"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", "month"]
