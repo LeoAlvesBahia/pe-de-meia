@@ -4,7 +4,7 @@ Track monthly income and expenses. "Pé de meia" is Brazilian for money set asid
 
 ## Status
 
-v0 is in progress: an API you use through its `/docs` page.
+v0 is done: an API you use through its `/docs` page.
 
 - [x] Create a transaction
 - [x] List a month's transactions
