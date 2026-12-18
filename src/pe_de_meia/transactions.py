@@ -3,12 +3,12 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from pe_de_meia.db import get_session
-from pe_de_meia.models import Transaction
-from pe_de_meia.schemas import TransactionCreate, TransactionRead
+from pe_de_meia.models import Kind, Transaction
+from pe_de_meia.schemas import MonthSummary, TransactionCreate, TransactionRead
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -55,6 +55,26 @@ async def list_transactions(
     )
     transactions = await session.scalars(query)
     return [TransactionRead.model_validate(t) for t in transactions]
+
+
+@router.get("/summary")
+async def month_summary(
+    month: Annotated[str, Query(pattern=MONTH_PATTERN)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> MonthSummary:
+    first_day, next_month = month_bounds(month)
+    query = (
+        select(Transaction.kind, func.sum(Transaction.amount))
+        .where(Transaction.date >= first_day, Transaction.date < next_month)
+        .group_by(Transaction.kind)
+    )
+    result = await session.execute(query)
+    totals = {kind: total for kind, total in result}
+    income = totals.get(Kind.income, 0)
+    expenses = totals.get(Kind.expense, 0)
+    return MonthSummary(
+        month=month, income=income, expenses=expenses, balance=income - expenses
+    )
 
 
 @router.delete("/{transaction_id}", status_code=status.HTTP_204_NO_CONTENT)
