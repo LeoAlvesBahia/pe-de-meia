@@ -156,3 +156,39 @@ async def test_edit_transaction_returns_404_for_an_unknown_id(
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Transaction not found"
+
+
+async def test_month_summary_totals_only_that_month(client: AsyncClient) -> None:
+    # One day on each side of December is left out.
+    for amount, kind, date in [
+        (500000, "income", "2026-12-05"),
+        (120000, "expense", "2026-12-10"),
+        (60000, "expense", "2026-12-31"),
+        (99999, "expense", "2026-11-30"),
+        (77777, "income", "2027-01-01"),
+    ]:
+        await client.post(
+            "/transactions", json={"amount": amount, "kind": kind, "date": date}
+        )
+
+    response = await client.get("/transactions/summary", params={"month": "2026-12"})
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "month": "2026-12",
+        "income": 500000,
+        "expenses": 180000,
+        "balance": 320000,
+    }
+
+
+async def test_month_summary_of_an_empty_month_is_zeros(client: AsyncClient) -> None:
+    response = await client.get("/transactions/summary", params={"month": "2026-12"})
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "month": "2026-12",
+        "income": 0,
+        "expenses": 0,
+        "balance": 0,
+    }
