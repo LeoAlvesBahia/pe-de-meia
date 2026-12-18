@@ -88,3 +88,29 @@ async def test_list_transactions_rejects_an_invalid_month(client: AsyncClient) -
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["query", "month"]
+
+
+async def test_delete_transaction_removes_it(
+    client: AsyncClient, make_session: async_sessionmaker[AsyncSession]
+) -> None:
+    created = await client.post(
+        "/transactions",
+        json={"amount": 1500, "kind": "expense", "date": "2026-12-15"},
+    )
+    transaction_id = created.json()["id"]
+
+    response = await client.delete(f"/transactions/{transaction_id}")
+
+    assert response.status_code == 204
+    async with make_session() as session:
+        deleted = await session.get(Transaction, uuid.UUID(transaction_id))
+    assert deleted is None
+
+
+async def test_delete_transaction_returns_404_for_an_unknown_id(
+    client: AsyncClient,
+) -> None:
+    response = await client.delete(f"/transactions/{uuid.uuid4()}")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Transaction not found"

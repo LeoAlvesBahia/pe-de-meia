@@ -11,9 +11,23 @@
         "source.organizeImports.ruff": "explicit"
       }
     },
-    "ruff.importStrategy": "fromEnvironment"
+    "ruff.importStrategy": "fromEnvironment",
+    "python.testing.pytestEnabled": true
   },
   "extensions": {
     "recommendations": ["charliermarsh.ruff", "ms-python.python"]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "API (uvicorn)",
+        "type": "debugpy",
+        "request": "launch",
+        "module": "uvicorn",
+        "args": ["pe_de_meia.main:app"],
+        "cwd": "${workspaceFolder:root}"
+      }
+    ]
   }
 }
