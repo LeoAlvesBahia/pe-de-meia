@@ -18,6 +18,8 @@ Next comes a web frontend. Later, the app is split into services, with Keycloak,
 
 Python 3.15, FastAPI, SQLAlchemy (async), Alembic, PostgreSQL, uv, Ruff, pytest, Testcontainers, Docker Compose, GitHub Actions.
 
+Built with Claude Code.
+
 ## Run it
 
 You need uv and Docker.
