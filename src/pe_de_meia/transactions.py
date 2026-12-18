@@ -69,3 +69,22 @@ async def delete_transaction(
         )
     await session.delete(transaction)
     await session.commit()
+
+
+@router.put("/{transaction_id}")
+async def edit_transaction(
+    transaction_id: uuid.UUID,
+    data: TransactionCreate,
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> TransactionRead:
+    transaction = await session.get(Transaction, transaction_id)
+    if transaction is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Transaction not found"
+        )
+    transaction.amount = data.amount
+    transaction.kind = data.kind
+    transaction.date = data.date
+    transaction.description = data.description
+    await session.commit()
+    return TransactionRead.model_validate(transaction)
