@@ -10,7 +10,7 @@ v0 is in progress: an API you use through its `/docs` page.
 - [x] List a month's transactions
 - [x] Delete a transaction
 - [x] Edit a transaction
-- [ ] Month summary (income, expenses, balance)
+- [x] Month summary (income, expenses, balance)
 
 Next comes a web frontend. Later, the app is split into services, with Keycloak, Kafka, Kubernetes and AWS.
 
