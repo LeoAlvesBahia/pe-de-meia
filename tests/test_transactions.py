@@ -114,3 +114,45 @@ async def test_delete_transaction_returns_404_for_an_unknown_id(
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Transaction not found"
+
+
+async def test_edit_transaction_replaces_it(
+    client: AsyncClient, make_session: async_sessionmaker[AsyncSession]
+) -> None:
+    created = await client.post(
+        "/transactions",
+        json={
+            "amount": 1500,
+            "kind": "expense",
+            "date": "2026-12-15",
+            "description": "Groceries",
+        },
+    )
+    transaction_id = created.json()["id"]
+
+    response = await client.put(
+        f"/transactions/{transaction_id}",
+        json={"amount": 2500, "kind": "income", "date": "2026-12-20"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["amount"] == 2500
+    async with make_session() as session:
+        saved = await session.get(Transaction, uuid.UUID(transaction_id))
+    assert saved is not None
+    assert saved.amount == 2500
+    assert saved.kind == Kind.income
+    assert saved.date == datetime.date(2026, 12, 20)
+    assert saved.description is None
+
+
+async def test_edit_transaction_returns_404_for_an_unknown_id(
+    client: AsyncClient,
+) -> None:
+    response = await client.put(
+        f"/transactions/{uuid.uuid4()}",
+        json={"amount": 2500, "kind": "income", "date": "2026-12-20"},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Transaction not found"
