@@ -46,6 +46,13 @@ bun run dev
 
 Then open http://localhost:5173.
 
+When the API changes, regenerate the frontend's client with the API running:
+
+```
+cd services/web
+bun run generate-client
+```
+
 ## Tests
 
 ```
