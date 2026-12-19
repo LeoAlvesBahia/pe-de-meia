@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# The API lives in services/api, so every run step starts there.
+defaults:
+  run:
+    working-directory: services/api
+
 jobs:
   lint:
     runs-on: ubuntu-latest

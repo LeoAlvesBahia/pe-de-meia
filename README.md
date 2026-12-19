@@ -25,8 +25,9 @@ Built with Claude Code.
 You need uv and Docker.
 
 ```
-cp .env.example .env
 docker compose up -d
+cd services/api
+cp .env.example .env
 uv run alembic upgrade head
 uv run uvicorn pe_de_meia.main:app --reload
 ```
@@ -36,6 +37,7 @@ Then open http://127.0.0.1:8000/docs. Amounts are in cents: R$ 15,00 is `1500`.
 ## Tests
 
 ```
+cd services/api
 uv run pytest
 ```
 

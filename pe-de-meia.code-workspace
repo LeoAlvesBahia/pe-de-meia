@@ -26,7 +26,7 @@
         "request": "launch",
         "module": "uvicorn",
         "args": ["pe_de_meia.main:app"],
-        "cwd": "${workspaceFolder:root}"
+        "cwd": "${workspaceFolder:root}/services/api"
       }
     ]
   }
