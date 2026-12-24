@@ -18,3 +18,9 @@ export function currentMonth(): string {
   const month = String(today.getMonth() + 1).padStart(2, '0')
   return `${year}-${month}`
 }
+
+// Today's date, like 2026-12-24.
+export function currentDate(): string {
+  const day = String(new Date().getDate()).padStart(2, '0')
+  return `${currentMonth()}-${day}`
+}
