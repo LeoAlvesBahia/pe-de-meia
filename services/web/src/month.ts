@@ -9,3 +9,12 @@ export function addMonths(month: string, n: number): string {
   const newMonth = String(target.getMonth() + 1).padStart(2, '0')
   return `${newYear}-${newMonth}`
 }
+
+// Today's month, like 2026-12.
+export function currentMonth(): string {
+  const today = new Date()
+  const year = today.getFullYear()
+  // getMonth() counts from 0 (January), so add 1.
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  return `${year}-${month}`
+}
