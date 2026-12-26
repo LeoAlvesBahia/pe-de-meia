@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { currentMonth } from './month'
 import { MonthPicker } from './MonthPicker'
 import { MonthSummary } from './MonthSummary'
+import { TransactionForm } from './TransactionForm'
 import { TransactionList } from './TransactionList'
 
 function App() {
@@ -13,6 +14,7 @@ function App() {
       <h1 className="text-3xl font-bold">Pé de Meia</h1>
       <MonthPicker month={month} onChange={setMonth} />
       <MonthSummary month={month} />
+      <TransactionForm />
       <TransactionList month={month} />
     </main>
   )
