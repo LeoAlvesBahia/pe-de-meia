@@ -28,7 +28,7 @@ class Transaction(Base):
     __tablename__ = "transactions"
     __table_args__ = (CheckConstraint("amount > 0", name="amount_positive"),)
 
-    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid7)
     # In cents: R$ 12.34 is 1234.
     amount: Mapped[int]
     kind: Mapped[Kind] = mapped_column(
