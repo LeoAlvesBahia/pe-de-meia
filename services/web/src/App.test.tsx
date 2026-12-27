@@ -3,17 +3,18 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App'
 
-// What the fake API answers for each URL.
+// What the fake API answers for each URL. July 1969: Apollo 11 launches on the
+// 16th and lands on the moon on the 20th.
 const answers: Record<string, unknown> = {
-  '/api/transactions/summary?month=1800-12': { month: '1800-12', income: 500000, expenses: 123450, balance: 376550 },
-  '/api/transactions?month=1800-12': [
-    { id: '1', amount: 500000, kind: 'income', date: '1800-12-05', description: 'Salary' },
-    { id: '2', amount: 123450, kind: 'expense', date: '1800-12-10', description: 'Rent' },
+  '/api/transactions/summary?month=1969-07': { month: '1969-07', income: 500000, expenses: 123450, balance: 376550 },
+  '/api/transactions?month=1969-07': [
+    { id: '1', amount: 500000, kind: 'income', date: '1969-07-16', description: 'Salary' },
+    { id: '2', amount: 123450, kind: 'expense', date: '1969-07-20', description: 'Rent' },
   ],
-  '/api/transactions/summary?month=1800-11': { month: '1800-11', income: 90000, expenses: 20000, balance: 70000 },
-  '/api/transactions?month=1800-11': [
-    { id: '3', amount: 90000, kind: 'income', date: '1800-11-08', description: 'Freelance' },
-    { id: '4', amount: 20000, kind: 'expense', date: '1800-11-20', description: 'Groceries' },
+  '/api/transactions/summary?month=1969-06': { month: '1969-06', income: 90000, expenses: 20000, balance: 70000 },
+  '/api/transactions?month=1969-06': [
+    { id: '3', amount: 90000, kind: 'income', date: '1969-06-08', description: 'Freelance' },
+    { id: '4', amount: 20000, kind: 'expense', date: '1969-06-20', description: 'Groceries' },
   ],
 }
 
@@ -25,7 +26,7 @@ afterEach(() => {
 
 test('the previous and next buttons change the month', async () => {
   // The app opens on today's month, so the test decides what today is.
-  vi.setSystemTime(new Date(1800, 11, 15))
+  vi.setSystemTime(new Date(1969, 6, 20))
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
     const answer = answers[String(url)]
     return new Response(JSON.stringify(answer), { status: 200 })
@@ -39,7 +40,7 @@ test('the previous and next buttons change the month', async () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Previous month' }))
 
-  expect(screen.getByText('November 1800')).toBeTruthy()
+  expect(screen.getByText('June 1969')).toBeTruthy()
   // The balance comes from the summary, Groceries from the list.
   expect(await screen.findByText('R$ 700,00')).toBeTruthy()
   expect(await screen.findByText('Groceries')).toBeTruthy()
@@ -47,6 +48,6 @@ test('the previous and next buttons change the month', async () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
 
-  expect(screen.getByText('December 1800')).toBeTruthy()
+  expect(screen.getByText('July 1969')).toBeTruthy()
   expect(await screen.findByText('Salary')).toBeTruthy()
 })

@@ -10,7 +10,7 @@ function renderTransactionList() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
-      <TransactionList month="1800-12" />
+      <TransactionList month="1994-07" />
     </QueryClientProvider>,
   )
 }
@@ -36,12 +36,14 @@ test('shows an error when the API is down', async () => {
   expect(await screen.findByText("Could not load this month's transactions.")).toBeTruthy()
 })
 
+// November 1989: the Berlin Wall falls on the 9th, and Brazil votes for president
+// on the 15th.
 // A fake API with two transactions. A DELETE gets the status the test chose,
 // and unless that is a 502, the transaction is gone from then on.
 function renderAppWithFakeApi(deleteStatus: number) {
   let transactions: TransactionRead[] = [
-    { id: '1', amount: 1500, kind: 'expense', date: '1800-12-05', description: 'Lunch' },
-    { id: '2', amount: 100000, kind: 'expense', date: '1800-12-10', description: 'Rent' },
+    { id: '1', amount: 1500, kind: 'expense', date: '1989-11-09', description: 'Lunch' },
+    { id: '2', amount: 100000, kind: 'expense', date: '1989-11-15', description: 'Rent' },
   ]
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options) => {
     if (options?.method === 'DELETE') {
@@ -52,7 +54,7 @@ function renderAppWithFakeApi(deleteStatus: number) {
     }
     if (String(url).includes('/summary')) {
       const expenses = transactions.length === 2 ? 101500 : 100000
-      const summary: MonthSummary = { month: '1800-12', income: 0, expenses, balance: -expenses }
+      const summary: MonthSummary = { month: '1989-11', income: 0, expenses, balance: -expenses }
       return new Response(JSON.stringify(summary), { status: 200 })
     }
     return new Response(JSON.stringify(transactions), { status: 200 })
