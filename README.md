@@ -12,7 +12,7 @@ v0 is done: an API you use through its `/docs` page.
 - [x] Edit a transaction
 - [x] Month summary (income, expenses, balance)
 
-A web frontend is in progress: you can add transactions and see a month's summary and transactions. Later, the app is split into services, with Keycloak and Kafka.
+A web frontend is in progress: you can add and delete transactions, and see a month's summary and transactions.
 
 ## Stack
 

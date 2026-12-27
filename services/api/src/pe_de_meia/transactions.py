@@ -77,7 +77,11 @@ async def month_summary(
     )
 
 
-@router.delete("/{transaction_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{transaction_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Transaction not found"}},
+)
 async def delete_transaction(
     transaction_id: uuid.UUID,
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -91,7 +95,10 @@ async def delete_transaction(
     await session.commit()
 
 
-@router.put("/{transaction_id}")
+@router.put(
+    "/{transaction_id}",
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Transaction not found"}},
+)
 async def edit_transaction(
     transaction_id: uuid.UUID,
     data: TransactionCreate,
