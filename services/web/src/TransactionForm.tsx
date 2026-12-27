@@ -70,6 +70,7 @@ export function TransactionForm({ editing, onDone }: TransactionFormProps) {
         Amount
         <input
           inputMode="numeric"
+          autoFocus={editing !== undefined}
           className={fieldStyle}
           value={formatAmount(amount)}
           onChange={(event) => changeAmount(event.target.value)}

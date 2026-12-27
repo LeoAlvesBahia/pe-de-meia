@@ -10,7 +10,7 @@ function renderTransactionList() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
-      <TransactionList month="1994-07" />
+      <TransactionList month="1994-07" onEdit={() => {}} />
     </QueryClientProvider>,
   )
 }
