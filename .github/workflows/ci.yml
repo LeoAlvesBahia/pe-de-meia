@@ -59,6 +59,16 @@ jobs:
       - name: Build
         run: bun run build
 
+      # The API's description, without running the API, to compare with api.ts.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Export the API's schema
+        working-directory: services/api
+        run: uv run --locked --no-dev python -c "import json; from pe_de_meia.main import app; print(json.dumps(app.openapi()))" > ../web/openapi.json
+
+      - name: Check that the generated client is up to date
+        run: bun run generate-client --input openapi.json --outdated
+
   # The only check the ruleset requires. Runs even if a job above fails
   # (a skipped required check counts as passing) and fails unless all passed.
   ci-ok:
