@@ -12,7 +12,7 @@ v0 is done: an API you use through its `/docs` page.
 - [x] Edit a transaction
 - [x] Month summary (income, expenses, balance)
 
-A web frontend is in progress: you can add and delete transactions, and see a month's summary and transactions.
+A web frontend is in progress: you can add, edit and delete transactions, and see a month's summary and transactions.
 
 ## Stack
 
