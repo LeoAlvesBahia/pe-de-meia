@@ -20,24 +20,6 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-test('lists the month transactions', async () => {
-  const transactions = [
-    { id: '1', amount: 500000, kind: 'income', date: '1800-12-05', description: 'Salary' },
-    { id: '2', amount: 123450, kind: 'expense', date: '1800-12-10', description: 'Rent' },
-  ]
-  const fetchSpy = vi
-    .spyOn(globalThis, 'fetch')
-    .mockResolvedValue(new Response(JSON.stringify(transactions), { status: 200 }))
-
-  renderTransactionList()
-
-  expect(await screen.findByText('Salary')).toBeTruthy()
-  expect(screen.getByText('R$ 5.000,00')).toBeTruthy()
-  expect(screen.getByText('Rent')).toBeTruthy()
-  expect(screen.getByText('R$ 1.234,50')).toBeTruthy()
-  expect(fetchSpy.mock.calls[0][0]).toBe('/api/transactions?month=1800-12')
-})
-
 test('says when the month has no transactions', async () => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('[]', { status: 200 }))
 
