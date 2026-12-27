@@ -34,5 +34,15 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  web:
+    build: services/web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_started
+        # nginx remembers the API's address, so it restarts when the API is replaced.
+        restart: true
+
 volumes:
   db-data:
