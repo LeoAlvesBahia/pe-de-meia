@@ -19,6 +19,16 @@ async function removeTransaction(id: string) {
   }
 }
 
+// undefined means the browser's own format, the same one the date field uses.
+// new Date('2026-12-27') is midnight in UTC, so it is shown in UTC too.
+// Without that, São Paulo would see the day before.
+const dateFormat = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'UTC',
+})
+
 type TransactionListProps = {
   month: string
   onEdit: (transaction: TransactionRead) => void
@@ -78,7 +88,7 @@ export function TransactionList({ month, onEdit }: TransactionListProps) {
         <tbody>
           {transactions.map((transaction) => (
             <tr key={transaction.id} className="border-b border-gray-100">
-              <td className="py-2">{transaction.date}</td>
+              <td className="py-2">{dateFormat.format(new Date(transaction.date))}</td>
               <td className="py-2">{transaction.description}</td>
               <td className="py-2 capitalize">{transaction.kind}</td>
               <td className="py-2 text-right">{formatAmount(transaction.amount)}</td>
