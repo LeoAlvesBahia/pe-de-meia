@@ -16,7 +16,7 @@ async function fakeApi(url: unknown, options?: RequestInit) {
   }
   if (String(url).includes('/summary')) {
     const income = saved.length === 0 ? 0 : 1500
-    const summary: MonthSummary = { month: '1800-12', income, expenses: 0, balance: income }
+    const summary: MonthSummary = { month: '1994-07', income, expenses: 0, balance: income }
     return new Response(JSON.stringify(summary), { status: 200 })
   }
   return new Response(JSON.stringify(saved), { status: 200 })
@@ -36,8 +36,8 @@ afterEach(() => {
 })
 
 test('saves the transaction and updates the list and the summary', async () => {
-  // The test decides what today is.
-  vi.setSystemTime(new Date(1800, 11, 15))
+  // The test decides what today is: 1994-07-17, when Brazil wins the World Cup.
+  vi.setSystemTime(new Date(1994, 6, 17))
   vi.spyOn(globalThis, 'fetch').mockImplementation(fakeApi)
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -46,14 +46,15 @@ test('saves the transaction and updates the list and the summary', async () => {
   )
   expect(await screen.findByText('No transactions this month.')).toBeTruthy()
 
-  // The form starts on today's date, then the test picks another one.
-  expect(screen.getByDisplayValue('1800-12-15')).toBeTruthy()
-  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '1800-12-20' } })
+  // The form starts on today's date, then the test picks another one:
+  // 1994-07-01, the first day of the real.
+  expect(screen.getByDisplayValue('1994-07-17')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '1994-07-01' } })
   fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'income' } })
   fillAndSave()
 
   // The new row in the list, then the new balance in the summary.
-  expect(await screen.findByRole('row', { name: /1800-12-20 Market income .*15,00/ })).toBeTruthy()
+  expect(await screen.findByRole('row', { name: /1994-07-01 Market income .*15,00/ })).toBeTruthy()
   const balance = within(screen.getByText('Balance').parentElement!)
   expect(await balance.findByText('R$ 15,00')).toBeTruthy()
   // The form is ready for the next one.

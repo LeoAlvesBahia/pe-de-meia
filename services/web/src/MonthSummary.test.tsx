@@ -13,7 +13,7 @@ function renderMonthSummary() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
-      <MonthSummary month="1800-12" />
+      <MonthSummary month="1994-07" />
     </QueryClientProvider>,
   )
 }
@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 test('shows the month totals', async () => {
-  const summary = { month: '1800-12', income: 500000, expenses: 123450, balance: 376550 }
+  const summary = { month: '1994-07', income: 500000, expenses: 123450, balance: 376550 }
   const fetchSpy = vi
     .spyOn(globalThis, 'fetch')
     .mockResolvedValue(new Response(JSON.stringify(summary), { status: 200 }))
@@ -35,7 +35,7 @@ test('shows the month totals', async () => {
   expect(box('Income').getByText('R$ 5.000,00')).toBeTruthy()
   expect(box('Expenses').getByText('R$ 1.234,50')).toBeTruthy()
   expect(box('Balance').getByText('R$ 3.765,50')).toBeTruthy()
-  expect(fetchSpy.mock.calls[0][0]).toBe('/api/transactions/summary?month=1800-12')
+  expect(fetchSpy.mock.calls[0][0]).toBe('/api/transactions/summary?month=1994-07')
 })
 
 test('shows an error when the API is down', async () => {
