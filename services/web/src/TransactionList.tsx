@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { listTransactions } from './api'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { deleteTransaction, listTransactions, type TransactionRead } from './api'
 import { formatAmount } from './money'
 
 async function fetchTransactions(month: string) {
@@ -12,11 +12,36 @@ async function fetchTransactions(month: string) {
   return response.data
 }
 
+async function removeTransaction(id: string) {
+  const response = await deleteTransaction(id)
+  if (response.status !== 204 && response.status !== 404) {
+    throw new Error(`The API answered ${response.status}`)
+  }
+}
+
 export function TransactionList({ month }: { month: string }) {
   const query = useQuery({
     queryKey: ['transactions', month],
     queryFn: () => fetchTransactions(month),
   })
+
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: removeTransaction,
+    onSuccess: () => {
+      // Same as in TransactionForm: the stored lists and summaries are old now.
+      queryClient.invalidateQueries({ queryKey: ['transactions'] })
+      queryClient.invalidateQueries({ queryKey: ['month-summary'] })
+    },
+  })
+
+  function confirmDelete(transaction: TransactionRead) {
+    const amount = formatAmount(transaction.amount)
+    const confirmed = window.confirm(`Delete this transaction of ${amount}?`)
+    if (confirmed) {
+      mutation.mutate(transaction.id)
+    }
+  }
 
   if (query.isPending) {
     return <p className="mt-6">Loading...</p>
@@ -31,25 +56,40 @@ export function TransactionList({ month }: { month: string }) {
   }
 
   return (
-    <table className="mt-6 w-full text-left">
-      <thead>
-        <tr className="border-b border-gray-200 text-sm text-gray-500">
-          <th className="py-2">Date</th>
-          <th className="py-2">Description</th>
-          <th className="py-2">Kind</th>
-          <th className="py-2 text-right">Amount</th>
-        </tr>
-      </thead>
-      <tbody>
-        {transactions.map((transaction) => (
-          <tr key={transaction.id} className="border-b border-gray-100">
-            <td className="py-2">{transaction.date}</td>
-            <td className="py-2">{transaction.description}</td>
-            <td className="py-2 capitalize">{transaction.kind}</td>
-            <td className="py-2 text-right">{formatAmount(transaction.amount)}</td>
+    <>
+      {mutation.isError && (
+        <p className="mt-6 text-red-700">Could not delete the transaction.</p>
+      )}
+      <table className="mt-6 w-full text-left">
+        <thead>
+          <tr className="border-b border-gray-200 text-sm text-gray-500">
+            <th className="py-2">Date</th>
+            <th className="py-2">Description</th>
+            <th className="py-2">Kind</th>
+            <th className="py-2 text-right">Amount</th>
+            <th></th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {transactions.map((transaction) => (
+            <tr key={transaction.id} className="border-b border-gray-100">
+              <td className="py-2">{transaction.date}</td>
+              <td className="py-2">{transaction.description}</td>
+              <td className="py-2 capitalize">{transaction.kind}</td>
+              <td className="py-2 text-right">{formatAmount(transaction.amount)}</td>
+              <td className="py-2 text-right">
+                <button
+                  type="button"
+                  onClick={() => confirmDelete(transaction)}
+                  className="text-sm text-red-700"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   )
 }
