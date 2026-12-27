@@ -16,7 +16,7 @@ A web frontend is in progress: you can add, edit and delete transactions, and se
 
 ## Stack
 
-Python 3.15, FastAPI, SQLAlchemy (async), Alembic, PostgreSQL, uv, Ruff, pytest, Testcontainers, Docker Compose, GitHub Actions.
+Python 3.15, FastAPI, SQLAlchemy (async), Alembic, PostgreSQL, uv, Ruff, pytest, Testcontainers, Docker Compose, nginx, GitHub Actions.
 
 Frontend: React, TypeScript, Vite, TanStack Query, Tailwind CSS, Orval, Bun, Oxlint, Vitest.
 
@@ -24,10 +24,33 @@ Built with Claude Code.
 
 ## Run it
 
+You need Docker.
+
+```
+git clone https://github.com/LeoAlvesBahia/pe-de-meia.git
+cd pe-de-meia
+docker compose up -d
+```
+
+Then open http://localhost:8080.
+
+There is no login yet, so the app only opens on your own computer. Don't put it on the internet.
+
+To update it:
+
+```
+git pull
+docker compose up -d --build
+```
+
+`docker compose down` stops the app and keeps your transactions. With `-v` at the end, it deletes them.
+
+## Develop
+
 You need uv, Docker and Bun.
 
 ```
-docker compose up -d
+docker compose up -d db
 cd services/api
 cp .env.example .env
 uv run alembic upgrade head

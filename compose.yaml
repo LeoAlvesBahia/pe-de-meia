@@ -16,5 +16,33 @@ services:
       timeout: 3s
       retries: 10
 
+  # Creates or updates the tables, then stops.
+  migrate:
+    build: services/api
+    command: alembic upgrade head
+    environment:
+      PE_DE_MEIA_DATABASE_URL: postgresql+asyncpg://pe_de_meia:pe_de_meia@db:5432/pe_de_meia
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: services/api
+    environment:
+      PE_DE_MEIA_DATABASE_URL: postgresql+asyncpg://pe_de_meia:pe_de_meia@db:5432/pe_de_meia
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: services/web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_started
+        # nginx remembers the API's address, so it restarts when the API is replaced.
+        restart: true
+
 volumes:
   db-data:
