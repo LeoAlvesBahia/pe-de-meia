@@ -60,7 +60,8 @@ test('saves the transaction and updates the list and the summary', async () => {
   fillAndSave()
 
   // The new row in the list, then the new balance in the summary.
-  expect(await screen.findByRole('row', { name: /1994-07-01 Market income .*15,00/ })).toBeTruthy()
+  // Bun formats dates as in the US, so the month comes first.
+  expect(await screen.findByRole('row', { name: /07\/01\/1994 Market income .*15,00/ })).toBeTruthy()
   const balance = within(screen.getByText('Balance').parentElement!)
   expect(await balance.findByText('R$ 15,00')).toBeTruthy()
   // The form is ready for the next one.
@@ -110,8 +111,8 @@ test('edits a transaction and updates the list and the summary', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
   // Only the amount of that row changes, then the balance in the summary.
-  expect(await screen.findByRole('row', { name: /1988-10-05 Salary income .*6\.000,00/ })).toBeTruthy()
-  expect(screen.getByRole('row', { name: /1988-10-20 Freelance income .*900,00/ })).toBeTruthy()
+  expect(await screen.findByRole('row', { name: /10\/05\/1988 Salary income .*6\.000,00/ })).toBeTruthy()
+  expect(screen.getByRole('row', { name: /10\/20\/1988 Freelance income .*900,00/ })).toBeTruthy()
   const balance = within(screen.getByText('Balance').parentElement!)
   expect(await balance.findByText('R$ 6.900,00')).toBeTruthy()
   // The form is ready to create again.
