@@ -1,0 +1,8 @@
+# The differences for the end-to-end tests' own copy of the app.
+services:
+  db:
+    ports: !reset []
+
+  web:
+    ports: !override
+      - "127.0.0.1:8081:80"
