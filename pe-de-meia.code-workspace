@@ -1,5 +1,7 @@
 {
   "folders": [
+    { "name": "api", "path": "services/api" },
+    { "name": "web", "path": "services/web" },
     { "name": "root", "path": "." }
   ],
   "settings": {
@@ -12,7 +14,7 @@
       }
     },
     "ruff.importStrategy": "fromEnvironment",
-    "python.testing.pytestEnabled": true
+    "files.exclude": { "services": true }
   },
   "extensions": {
     "recommendations": ["charliermarsh.ruff", "ms-python.python"]
