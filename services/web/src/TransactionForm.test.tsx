@@ -5,7 +5,8 @@ import type { MonthSummary, TransactionCreate, TransactionRead } from './api'
 import App from './App'
 import { TransactionForm } from './TransactionForm'
 
-// A fake API that starts empty and keeps what the form sends.
+// A fake API that keeps what the form sends. It starts empty, unless the test
+// fills it. Every transaction here is an income.
 let saved: TransactionRead[] = []
 
 async function fakeApi(url: unknown, options?: RequestInit) {
@@ -14,8 +15,13 @@ async function fakeApi(url: unknown, options?: RequestInit) {
     saved.push({ id: '1', ...sent })
     return new Response('{}', { status: 201 })
   }
+  if (options?.method === 'PUT') {
+    const sent: TransactionCreate = JSON.parse(String(options.body))
+    saved = saved.map((old) => (url === `/api/transactions/${old.id}` ? { id: old.id, ...sent } : old))
+    return new Response('{}', { status: 200 })
+  }
   if (String(url).includes('/summary')) {
-    const income = saved.length === 0 ? 0 : 1500
+    const income = saved.reduce((total, { amount }) => total + amount, 0)
     const summary: MonthSummary = { month: '1994-07', income, expenses: 0, balance: income }
     return new Response(JSON.stringify(summary), { status: 200 })
   }
@@ -75,4 +81,58 @@ test('keeps what was typed when saving fails', async () => {
   expect(await screen.findByText('Could not save the transaction.')).toBeTruthy()
   expect(screen.getByDisplayValue('R$ 15,00')).toBeTruthy()
   expect(screen.getByDisplayValue('Market')).toBeTruthy()
+})
+
+async function clickEditOn(description: RegExp) {
+  const row = await screen.findByRole('row', { name: description })
+  fireEvent.click(within(row).getByRole('button', { name: 'Edit' }))
+}
+
+test('edits a transaction and updates the list and the summary', async () => {
+  // 1988-10-05: Brazil's new Constitution replaces the old one.
+  saved = [
+    { id: '1', amount: 500000, kind: 'income', date: '1988-10-05', description: 'Salary' },
+    { id: '2', amount: 90000, kind: 'income', date: '1988-10-20', description: 'Freelance' },
+  ]
+  vi.spyOn(globalThis, 'fetch').mockImplementation(fakeApi)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <App />
+    </QueryClientProvider>,
+  )
+
+  // Opens one, then changes to the other, which is the one that must be saved.
+  await clickEditOn(/Freelance/)
+  expect(screen.getByDisplayValue('R$ 900,00')).toBeTruthy()
+  await clickEditOn(/Salary/)
+  expect(screen.getByDisplayValue('R$ 5.000,00')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '600000' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+  // Only the amount of that row changes, then the balance in the summary.
+  expect(await screen.findByRole('row', { name: /1988-10-05 Salary income .*6\.000,00/ })).toBeTruthy()
+  expect(screen.getByRole('row', { name: /1988-10-20 Freelance income .*900,00/ })).toBeTruthy()
+  const balance = within(screen.getByText('Balance').parentElement!)
+  expect(await balance.findByText('R$ 6.900,00')).toBeTruthy()
+  // The form is ready to create again.
+  expect(screen.getByDisplayValue('R$ 0,00')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
+})
+
+test('saves nothing when the person cancels the edit', async () => {
+  saved = [{ id: '1', amount: 500000, kind: 'income', date: '1988-10-05', description: 'Salary' }]
+  vi.spyOn(globalThis, 'fetch').mockImplementation(fakeApi)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <App />
+    </QueryClientProvider>,
+  )
+
+  await clickEditOn(/Salary/)
+  fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '600000' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  expect(screen.getByDisplayValue('R$ 0,00')).toBeTruthy()
+  const methods = vi.mocked(fetch).mock.calls.map(([, options]) => options?.method)
+  expect(methods).not.toContain('PUT')
 })

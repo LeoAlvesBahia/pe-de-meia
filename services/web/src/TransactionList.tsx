@@ -19,7 +19,12 @@ async function removeTransaction(id: string) {
   }
 }
 
-export function TransactionList({ month }: { month: string }) {
+type TransactionListProps = {
+  month: string
+  onEdit: (transaction: TransactionRead) => void
+}
+
+export function TransactionList({ month, onEdit }: TransactionListProps) {
   const query = useQuery({
     queryKey: ['transactions', month],
     queryFn: () => fetchTransactions(month),
@@ -78,6 +83,9 @@ export function TransactionList({ month }: { month: string }) {
               <td className="py-2 capitalize">{transaction.kind}</td>
               <td className="py-2 text-right">{formatAmount(transaction.amount)}</td>
               <td className="py-2 text-right">
+                <button type="button" onClick={() => onEdit(transaction)} className="mr-3 text-sm">
+                  Edit
+                </button>
                 <button
                   type="button"
                   onClick={() => confirmDelete(transaction)}
