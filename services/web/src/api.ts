@@ -255,6 +255,11 @@ export type deleteTransactionResponse204 = {
   status: 204
 }
 
+export type deleteTransactionResponse404 = {
+  data: void
+  status: 404
+}
+
 export type deleteTransactionResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -263,7 +268,7 @@ export type deleteTransactionResponse422 = {
 export type deleteTransactionResponseSuccess = (deleteTransactionResponse204) & {
   headers: Headers;
 };
-export type deleteTransactionResponseError = (deleteTransactionResponse422) & {
+export type deleteTransactionResponseError = (deleteTransactionResponse404 | deleteTransactionResponse422) & {
   headers: Headers;
 };
 
@@ -305,6 +310,11 @@ export type editTransactionResponse200 = {
   status: 200
 }
 
+export type editTransactionResponse404 = {
+  data: void
+  status: 404
+}
+
 export type editTransactionResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -313,7 +323,7 @@ export type editTransactionResponse422 = {
 export type editTransactionResponseSuccess = (editTransactionResponse200) & {
   headers: Headers;
 };
-export type editTransactionResponseError = (editTransactionResponse422) & {
+export type editTransactionResponseError = (editTransactionResponse404 | editTransactionResponse422) & {
   headers: Headers;
 };
 
