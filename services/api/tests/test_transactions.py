@@ -87,6 +87,31 @@ async def test_list_transactions_returns_only_that_month_oldest_first(
     assert descriptions == ["First day of the real", "World Cup"]
 
 
+async def test_list_transactions_keeps_the_order_after_an_edit(
+    client: AsyncClient,
+) -> None:
+    # 1955-12-01: Rosa Parks refuses to give up her seat.
+    transaction = {"amount": 1000, "kind": "expense", "date": "1955-12-01"}
+    created = await client.post(
+        "/transactions", json={**transaction, "description": "Bus"}
+    )
+    for description in ["Lunch", "Market"]:
+        await client.post(
+            "/transactions", json={**transaction, "description": description}
+        )
+
+    transaction_id = created.json()["id"]
+    await client.put(
+        f"/transactions/{transaction_id}",
+        json={**transaction, "amount": 2000, "description": "Bus"},
+    )
+
+    response = await client.get("/transactions", params={"month": "1955-12"})
+
+    descriptions = [transaction["description"] for transaction in response.json()]
+    assert descriptions == ["Bus", "Lunch", "Market"]
+
+
 async def test_list_transactions_rejects_an_invalid_month(client: AsyncClient) -> None:
     # 1962: the law of the 13th salary, but there is no 13th month.
     response = await client.get("/transactions", params={"month": "1962-13"})

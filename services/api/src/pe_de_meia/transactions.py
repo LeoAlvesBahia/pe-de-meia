@@ -51,7 +51,8 @@ async def list_transactions(
     query = (
         select(Transaction)
         .where(Transaction.date >= first_day, Transaction.date < next_month)
-        .order_by(Transaction.date)
+        # The id breaks ties: UUID v7 ids are in the order they were created.
+        .order_by(Transaction.date, Transaction.id)
     )
     transactions = await session.scalars(query)
     return [TransactionRead.model_validate(t) for t in transactions]
