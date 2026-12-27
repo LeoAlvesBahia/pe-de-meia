@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
+import type { MonthSummary as MonthSummaryData } from './api'
 import { MonthSummary } from './MonthSummary'
 
 // The box with this label, so the test knows which value belongs to it.
@@ -24,7 +25,7 @@ afterEach(() => {
 })
 
 test('shows the month totals', async () => {
-  const summary = { month: '1994-07', income: 500000, expenses: 123450, balance: 376550 }
+  const summary: MonthSummaryData = { month: '1994-07', income: 500000, expenses: 123450, balance: 376550 }
   const fetchSpy = vi
     .spyOn(globalThis, 'fetch')
     .mockResolvedValue(new Response(JSON.stringify(summary), { status: 200 }))
