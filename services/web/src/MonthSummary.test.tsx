@@ -1,7 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { MonthSummary } from './MonthSummary'
+
+// The box with this label, so the test knows which value belongs to it.
+function box(label: string) {
+  return within(screen.getByText(label).parentElement!)
+}
 
 function renderMonthSummary() {
   // No retries, so the error test doesn't wait for TanStack Query's 3 retries.
@@ -26,9 +31,10 @@ test('shows the month totals', async () => {
 
   renderMonthSummary()
 
-  expect(await screen.findByText('R$ 5.000,00')).toBeTruthy()
-  expect(screen.getByText('R$ 1.234,50')).toBeTruthy()
-  expect(screen.getByText('R$ 3.765,50')).toBeTruthy()
+  expect(await screen.findByText('Income')).toBeTruthy()
+  expect(box('Income').getByText('R$ 5.000,00')).toBeTruthy()
+  expect(box('Expenses').getByText('R$ 1.234,50')).toBeTruthy()
+  expect(box('Balance').getByText('R$ 3.765,50')).toBeTruthy()
   expect(fetchSpy.mock.calls[0][0]).toBe('/api/transactions/summary?month=1800-12')
 })
 
