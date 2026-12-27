@@ -23,7 +23,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('the previous button loads the previous month', async () => {
+test('the previous and next buttons change the month', async () => {
   // The app opens on today's month, so the test decides what today is.
   vi.setSystemTime(new Date(1800, 11, 15))
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
@@ -44,4 +44,9 @@ test('the previous button loads the previous month', async () => {
   expect(await screen.findByText('R$ 700,00')).toBeTruthy()
   expect(await screen.findByText('Groceries')).toBeTruthy()
   expect(screen.queryByText('Salary')).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
+
+  expect(screen.getByText('December 1800')).toBeTruthy()
+  expect(await screen.findByText('Salary')).toBeTruthy()
 })

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { MonthSummary, TransactionCreate, TransactionRead } from './api'
 import App from './App'
@@ -15,8 +15,8 @@ async function fakeApi(url: unknown, options?: RequestInit) {
     return new Response('{}', { status: 201 })
   }
   if (String(url).includes('/summary')) {
-    const expenses = saved.length === 0 ? 0 : 1500
-    const summary: MonthSummary = { month: '1800-12', income: 0, expenses, balance: -expenses }
+    const income = saved.length === 0 ? 0 : 1500
+    const summary: MonthSummary = { month: '1800-12', income, expenses: 0, balance: income }
     return new Response(JSON.stringify(summary), { status: 200 })
   }
   return new Response(JSON.stringify(saved), { status: 200 })
@@ -36,7 +36,7 @@ afterEach(() => {
 })
 
 test('saves the transaction and updates the list and the summary', async () => {
-  // The form starts on today's date, so the test decides what today is.
+  // The test decides what today is.
   vi.setSystemTime(new Date(1800, 11, 15))
   vi.spyOn(globalThis, 'fetch').mockImplementation(fakeApi)
   render(
@@ -46,11 +46,16 @@ test('saves the transaction and updates the list and the summary', async () => {
   )
   expect(await screen.findByText('No transactions this month.')).toBeTruthy()
 
+  // The form starts on today's date, then the test picks another one.
+  expect(screen.getByDisplayValue('1800-12-15')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '1800-12-20' } })
+  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'income' } })
   fillAndSave()
 
   // The new row in the list, then the new balance in the summary.
-  expect(await screen.findByRole('row', { name: /1800-12-15 Market expense .*15,00/ })).toBeTruthy()
-  expect(await screen.findByText('-R$ 15,00')).toBeTruthy()
+  expect(await screen.findByRole('row', { name: /1800-12-20 Market income .*15,00/ })).toBeTruthy()
+  const balance = within(screen.getByText('Balance').parentElement!)
+  expect(await balance.findByText('R$ 15,00')).toBeTruthy()
   // The form is ready for the next one.
   expect(screen.getByDisplayValue('R$ 0,00')).toBeTruthy()
   expect(screen.queryByDisplayValue('Market')).toBeNull()
