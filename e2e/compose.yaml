@@ -6,3 +6,7 @@ services:
   web:
     ports: !override
       - "127.0.0.1:8081:80"
+    # So "up --wait" knows when nginx is ready.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 1s

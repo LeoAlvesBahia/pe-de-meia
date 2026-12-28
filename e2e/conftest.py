@@ -15,7 +15,7 @@ COMPOSE += ["-f", "compose.yaml", "-f", "e2e/compose.yaml"]
 @pytest.fixture(scope="session")
 def base_url() -> Iterator[str]:
     try:
-        subprocess.run([*COMPOSE, "up", "-d", "--build"], cwd=ROOT, check=True)
+        subprocess.run([*COMPOSE, "up", "--wait", "--build"], cwd=ROOT, check=True)
         yield "http://localhost:8081"
     finally:
         subprocess.run([*COMPOSE, "down", "-v"], cwd=ROOT, check=True)
