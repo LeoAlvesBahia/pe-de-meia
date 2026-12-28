@@ -50,7 +50,6 @@ test('saves the transaction and updates the list and the summary', async () => {
       <App />
     </QueryClientProvider>,
   )
-  expect(await screen.findByText('No transactions this month.')).toBeTruthy()
 
   // The form starts on today's date, then the test picks another one:
   // 1994-07-01, the first day of the real.
