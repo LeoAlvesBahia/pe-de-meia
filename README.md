@@ -16,7 +16,7 @@ A web frontend is in progress: you can add, edit and delete transactions, and se
 
 ## Stack
 
-Python 3.15, FastAPI, SQLAlchemy (async), Alembic, PostgreSQL, uv, Ruff, pytest, Testcontainers, Docker Compose, nginx, GitHub Actions.
+Python 3.15, FastAPI, SQLAlchemy (async), Alembic, PostgreSQL, uv, Ruff, pytest, Testcontainers, Playwright, Docker Compose, nginx, GitHub Actions.
 
 Frontend: React, TypeScript, Vite, TanStack Query, Tailwind CSS, Orval, Bun, Oxlint, Vitest.
 
@@ -91,6 +91,16 @@ The frontend tests, from the repo root:
 cd services/web
 bun run test
 ```
+
+The end-to-end tests open the whole app in a real browser. From the repo root:
+
+```
+cd e2e
+uv run playwright install chromium
+uv run pytest
+```
+
+They start their own copy of the app, with an empty database, so your transactions are safe.
 
 ## License
 
