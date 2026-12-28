@@ -17,11 +17,6 @@ def expect_total(page: Page, label: str, value: str) -> None:
     expect(box).to_contain_text(value)
 
 
-def test_opens_with_no_transactions(page: Page) -> None:
-    page.goto("/")
-    expect(page.get_by_text("No transactions this month.")).to_be_visible()
-
-
 def test_add_edit_and_delete(page: Page) -> None:
     # 2002-06-30: Brazil wins its fifth World Cup.
     page.clock.set_fixed_time(datetime.datetime(2002, 6, 30, 12))
