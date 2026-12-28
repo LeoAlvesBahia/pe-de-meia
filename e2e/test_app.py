@@ -1,6 +1,8 @@
 import datetime
 
+import pytest
 from playwright.sync_api import Page, expect
+from pytest_playwright import CreateContextCallback
 
 
 def add_transaction(page: Page, kind: str, amount: str, description: str) -> None:
@@ -49,3 +51,19 @@ def test_add_edit_and_delete(page: Page) -> None:
     rent.get_by_role("button", name="Delete").click()
     expect(rent).to_have_count(0)
     expect_total(page, "Balance", "R$ 5.000,00")
+
+
+# 1994-07-17: Brazil wins its fourth World Cup.
+@pytest.mark.parametrize(
+    ("language", "date"), [("pt-BR", "17/07/1994"), ("en-US", "07/17/1994")]
+)
+def test_dates_follow_the_browser(
+    new_context: CreateContextCallback, language: str, date: str
+) -> None:
+    context = new_context(locale=language, timezone_id="America/Sao_Paulo")
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime.datetime(1994, 7, 17, 12))
+    page.goto("/")
+    add_transaction(page, "expense", "1500", f"Lunch {language}")
+    lunch = page.get_by_role("row", name=f"Lunch {language}")
+    expect(lunch).to_contain_text(date)
