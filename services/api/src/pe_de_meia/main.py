@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from pe_de_meia import transactions
+from pe_de_meia import transactions, users
 
 
 def operation_id(route: APIRoute) -> str:
@@ -12,6 +12,7 @@ def operation_id(route: APIRoute) -> str:
 
 app = FastAPI(title="Pé de Meia", generate_unique_id_function=operation_id)
 app.include_router(transactions.router)
+app.include_router(users.router)
 
 
 @app.get("/health")
