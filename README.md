@@ -50,7 +50,7 @@ docker compose up -d --build
 You need uv, Docker and Bun.
 
 ```
-docker compose up -d db
+docker compose -f compose.dev.yaml up -d --wait
 cd services/api
 cp .env.example .env
 uv run alembic upgrade head
