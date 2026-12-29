@@ -4,15 +4,13 @@ Track monthly income and expenses. "Pé de meia" is Brazilian for money set asid
 
 ## Status
 
-v0 is done: an API you use through its `/docs` page.
+v0.2: you use the app in the browser. You can:
 
-- [x] Create a transaction
-- [x] List a month's transactions
-- [x] Delete a transaction
-- [x] Edit a transaction
-- [x] Month summary (income, expenses, balance)
+- Add, edit and delete transactions
+- See a month's transactions
+- See the month's income, expenses and balance
 
-A web frontend is in progress: you can add, edit and delete transactions, and see a month's summary and transactions.
+Amounts are in Brazilian reais (R$) only.
 
 ## Stack
 
@@ -101,7 +99,3 @@ uv run pytest
 ```
 
 They start their own copy of the app, with an empty database, so your transactions are safe.
-
-## License
-
-AGPL-3.0
