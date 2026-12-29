@@ -1,0 +1,13 @@
+# Only the database, for development. It has its own name, so it keeps its own data.
+name: pe-de-meia-dev
+
+services:
+  db:
+    extends:
+      file: compose.yaml
+      service: db
+    ports:
+      - "127.0.0.1:5432:5432"
+
+volumes:
+  db-data:
