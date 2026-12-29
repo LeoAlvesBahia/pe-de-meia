@@ -50,6 +50,25 @@ export interface TransactionRead {
   id: string;
 }
 
+export interface UserCreate {
+  /**
+     * @minLength 2
+     * @maxLength 50
+     */
+  username: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  password: string;
+}
+
+export interface UserRead {
+  id: string;
+  username: string;
+  is_admin: boolean;
+}
+
 export type ListTransactionsParams = {
   /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
   month: string;
@@ -355,6 +374,59 @@ export const editTransaction = async (transactionId: string,
 
   const data: editTransactionResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as editTransactionResponse
+}
+
+
+
+export type createFirstUserResponse201 = {
+  data: UserRead
+  status: 201
+}
+
+export type createFirstUserResponse403 = {
+  data: void
+  status: 403
+}
+
+export type createFirstUserResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type createFirstUserResponseSuccess = (createFirstUserResponse201) & {
+  headers: Headers;
+};
+export type createFirstUserResponseError = (createFirstUserResponse403 | createFirstUserResponse422) & {
+  headers: Headers;
+};
+
+export type createFirstUserResponse = (createFirstUserResponseSuccess | createFirstUserResponseError)
+
+export const getCreateFirstUserUrl = () => {
+
+
+
+
+  return `/api/users/first`
+}
+
+/**
+ * @summary Create First User
+ */
+export const createFirstUser = async (userCreate: UserCreate, options?: RequestInit): Promise<createFirstUserResponse> => {
+
+  const res = await fetch(getCreateFirstUserUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', userCreate, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: createFirstUserResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as createFirstUserResponse
 }
 
 
