@@ -36,3 +36,12 @@ class Transaction(Base):
     )
     date: Mapped[datetime.date]
     description: Mapped[str | None]
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid7)
+    username: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
+    is_admin: Mapped[bool]
