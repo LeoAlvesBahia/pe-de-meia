@@ -2,7 +2,7 @@ import datetime
 import enum
 import uuid
 
-from sqlalchemy import CheckConstraint, Enum, MetaData
+from sqlalchemy import CheckConstraint, Enum, Index, MetaData, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Fixed names for constraints, so later migrations can find and change them.
@@ -40,8 +40,12 @@ class Transaction(Base):
 
 class User(Base):
     __tablename__ = "users"
+    # "Ana" and "ana" are the same person, so only one of them can exist.
+    __table_args__ = (
+        Index("uq_users_username_lower", text("lower(username)"), unique=True),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid7)
-    username: Mapped[str] = mapped_column(unique=True)
+    username: Mapped[str]
     password_hash: Mapped[str]
     is_admin: Mapped[bool]
