@@ -19,7 +19,8 @@ async def test_only_the_first_person_can_register(
     assert ana.status_code == 201
     assert bruno.status_code == 403
     async with make_session() as session:
-        users = (await session.scalars(select(User))).all()
+        result = await session.scalars(select(User))
+        users = result.all()
     assert len(users) == 1
     assert users[0].username == "Ana"
     assert users[0].is_admin
