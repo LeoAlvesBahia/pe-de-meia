@@ -32,13 +32,13 @@ def database_url() -> Iterator[str]:
 async def make_session(
     database_url: str,
 ) -> AsyncGenerator[async_sessionmaker[AsyncSession]]:
-    """Opens sessions on the test database. Every test starts with an empty table."""
+    """Opens sessions on the test database. Every test starts with empty tables."""
     # A new engine per test: each test runs in its own event loop, and SQLAlchemy
     # says not to share an engine between loops.
     engine = create_async_engine(database_url)
     yield async_sessionmaker(engine, expire_on_commit=False)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE transactions"))
+        await connection.execute(text("TRUNCATE transactions, users"))
     await engine.dispose()
 
 
