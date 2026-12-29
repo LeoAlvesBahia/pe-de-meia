@@ -1,6 +1,6 @@
 # Pé de Meia
 
-Track monthly income and expenses. "Pé de meia" is Brazilian for money set aside for the future.
+Manage your own money: record your income and expenses, and see what is left each month. "Pé de meia" is Brazilian for money set aside for the future.
 
 ## Status
 
