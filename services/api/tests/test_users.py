@@ -9,19 +9,19 @@ from pe_de_meia.users import password_hasher
 async def test_only_the_first_person_can_register(
     client: AsyncClient, make_session: async_sessionmaker[AsyncSession]
 ) -> None:
-    ana = await client.post(
-        "/users/first", json={"username": "Ana", "password": "ana-password"}
+    sabrina = await client.post(
+        "/users/first", json={"username": "Sabrina", "password": "sabrina-password"}
     )
     bruno = await client.post(
         "/users/first", json={"username": "Bruno", "password": "bruno-password"}
     )
 
-    assert ana.status_code == 201
+    assert sabrina.status_code == 201
     assert bruno.status_code == 403
     async with make_session() as session:
         result = await session.scalars(select(User))
         users = result.all()
     assert len(users) == 1
-    assert users[0].username == "Ana"
+    assert users[0].username == "Sabrina"
     assert users[0].is_admin
-    assert password_hasher.verify("ana-password", users[0].password_hash)
+    assert password_hasher.verify("sabrina-password", users[0].password_hash)

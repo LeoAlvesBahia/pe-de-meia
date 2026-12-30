@@ -41,7 +41,7 @@ class Transaction(Base):
 
 class User(Base):
     __tablename__ = "users"
-    # "Ana" and "ana" are the same person, so only one of them can exist.
+    # "Sabrina" and "sabrina" are the same person, so only one of them can exist.
     __table_args__ = (
         Index("uq_users_username_lower", text("lower(username)"), unique=True),
     )
