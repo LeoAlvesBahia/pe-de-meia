@@ -1,3 +1,4 @@
+import asyncio
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -28,9 +29,10 @@ async def create_first_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Registration is closed"
         )
+    password_hash = await asyncio.to_thread(password_hasher.hash, data.password)
     user = User(
         username=data.username,
-        password_hash=password_hasher.hash(data.password),
+        password_hash=password_hash,
         is_admin=True,
     )
     session.add(user)
