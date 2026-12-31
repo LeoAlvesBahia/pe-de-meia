@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from pe_de_meia.db import get_session
 from pe_de_meia.models import User
-from pe_de_meia.schemas import UserCreate, UserRead
+from pe_de_meia.schemas import UserIn, UserOut
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -21,9 +21,9 @@ password_hasher = PasswordHash.recommended()
     responses={status.HTTP_403_FORBIDDEN: {"description": "Registration is closed"}},
 )
 async def create_first_user(
-    data: UserCreate,
+    data: UserIn,
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> UserRead:
+) -> UserOut:
     existing_user = await session.scalar(select(User).limit(1))
     if existing_user is not None:
         raise HTTPException(
@@ -37,4 +37,4 @@ async def create_first_user(
     )
     session.add(user)
     await session.commit()
-    return UserRead.model_validate(user)
+    return UserOut.model_validate(user)

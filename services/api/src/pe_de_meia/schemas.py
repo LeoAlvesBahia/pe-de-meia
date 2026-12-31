@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pe_de_meia.models import Kind
 
 
-class TransactionCreate(BaseModel):
+class TransactionIn(BaseModel):
     # In cents: R$ 12.34 is 1234.
     amount: int = Field(gt=0)
     kind: Kind
@@ -15,13 +15,13 @@ class TransactionCreate(BaseModel):
     description: str | None = None
 
 
-class TransactionRead(TransactionCreate):
+class TransactionOut(TransactionIn):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
 
 
-class MonthSummary(BaseModel):
+class MonthSummaryOut(BaseModel):
     month: str
     # In cents, like amount. balance is income minus expenses.
     income: int
@@ -29,14 +29,14 @@ class MonthSummary(BaseModel):
     balance: int
 
 
-class UserCreate(BaseModel):
+class UserIn(BaseModel):
     username: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=2, max_length=50)
     ]
     password: str = Field(min_length=8, max_length=128)
 
 
-class UserRead(BaseModel):
+class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -44,7 +44,7 @@ class UserRead(BaseModel):
     is_admin: bool
 
 
-class LoginRequest(BaseModel):
+class LoginIn(BaseModel):
     username: Annotated[str, StringConstraints(strip_whitespace=True)]
     password: str = Field(max_length=128)
     remember_me: bool = False
