@@ -26,6 +26,13 @@ export const Kind = {
   expense: 'expense',
 } as const;
 
+export interface LoginRequest {
+  username: string;
+  /** @maxLength 128 */
+  password: string;
+  remember_me?: boolean;
+}
+
 export interface MonthSummary {
   month: string;
   income: number;
@@ -106,6 +113,157 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export type logInResponse204 = {
+  data: void
+  status: 204
+}
+
+export type logInResponse401 = {
+  data: void
+  status: 401
+}
+
+export type logInResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type logInResponseSuccess = (logInResponse204) & {
+  headers: Headers;
+};
+export type logInResponseError = (logInResponse401 | logInResponse422) & {
+  headers: Headers;
+};
+
+export type logInResponse = (logInResponseSuccess | logInResponseError)
+
+export const getLogInUrl = () => {
+
+
+
+
+  return `/api/auth/login`
+}
+
+/**
+ * @summary Log In
+ */
+export const logIn = async (loginRequest: LoginRequest, options?: RequestInit): Promise<logInResponse> => {
+
+  const res = await fetch(getLogInUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', loginRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: logInResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as logInResponse
+}
+
+
+
+export type logOutResponse204 = {
+  data: void
+  status: 204
+}
+
+export type logOutResponseSuccess = (logOutResponse204) & {
+  headers: Headers;
+};
+;
+
+export type logOutResponse = (logOutResponseSuccess)
+
+export const getLogOutUrl = () => {
+
+
+
+
+  return `/api/auth/logout`
+}
+
+/**
+ * @summary Log Out
+ */
+export const logOut = async ( options?: RequestInit): Promise<logOutResponse> => {
+
+  const res = await fetch(getLogOutUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: logOutResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as logOutResponse
+}
+
+
+
+export type whoAmIResponse200 = {
+  data: UserRead
+  status: 200
+}
+
+export type whoAmIResponse401 = {
+  data: void
+  status: 401
+}
+
+export type whoAmIResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type whoAmIResponseSuccess = (whoAmIResponse200) & {
+  headers: Headers;
+};
+export type whoAmIResponseError = (whoAmIResponse401 | whoAmIResponse422) & {
+  headers: Headers;
+};
+
+export type whoAmIResponse = (whoAmIResponseSuccess | whoAmIResponseError)
+
+export const getWhoAmIUrl = () => {
+
+
+
+
+  return `/api/auth/me`
+}
+
+/**
+ * @summary Who Am I
+ */
+export const whoAmI = async ( options?: RequestInit): Promise<whoAmIResponse> => {
+
+  const res = await fetch(getWhoAmIUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: whoAmIResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as whoAmIResponse
+}
+
+
 
 export type createTransactionResponse201 = {
   data: TransactionRead
