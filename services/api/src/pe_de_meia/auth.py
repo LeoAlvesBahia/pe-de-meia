@@ -57,6 +57,11 @@ async def log_in(
     )
 
 
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def log_out(response: Response) -> None:
+    response.delete_cookie("login")
+
+
 async def get_current_user(
     session: Annotated[AsyncSession, Depends(get_session)],
     login: Annotated[str | None, Cookie()] = None,
