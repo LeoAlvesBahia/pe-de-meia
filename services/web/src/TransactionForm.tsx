@@ -4,8 +4,8 @@ import {
   createTransaction,
   editTransaction,
   type Kind,
-  type TransactionCreate,
-  type TransactionRead,
+  type TransactionIn,
+  type TransactionOut,
 } from './api'
 import { formatAmount } from './money'
 import { currentDate } from './month'
@@ -13,7 +13,7 @@ import { currentDate } from './month'
 const fieldStyle = 'mt-1 w-full rounded border border-gray-300 px-2 py-1 text-base text-black'
 
 // Without an id it creates a new transaction, with an id it edits that one.
-async function saveTransaction(transaction: TransactionCreate, id?: string) {
+async function saveTransaction(transaction: TransactionIn, id?: string) {
   const response = id
     ? await editTransaction(id, transaction)
     : await createTransaction(transaction)
@@ -25,7 +25,7 @@ async function saveTransaction(transaction: TransactionCreate, id?: string) {
 
 type TransactionFormProps = {
   // The transaction to edit. Without it, the form creates a new one.
-  editing?: TransactionRead
+  editing?: TransactionOut
   // Called when the edit is saved or cancelled.
   onDone?: () => void
 }
@@ -39,7 +39,7 @@ export function TransactionForm({ editing, onDone }: TransactionFormProps) {
 
   const queryClient = useQueryClient()
   const mutation = useMutation({
-    mutationFn: (transaction: TransactionCreate) => saveTransaction(transaction, editing?.id),
+    mutationFn: (transaction: TransactionIn) => saveTransaction(transaction, editing?.id),
     onSuccess: () => {
       setAmount(0)
       setDescription('')

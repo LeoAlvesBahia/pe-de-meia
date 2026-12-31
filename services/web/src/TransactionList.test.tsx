@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { MonthSummary, TransactionRead } from './api'
+import type { MonthSummaryOut, TransactionOut } from './api'
 import App from './App'
 import { TransactionList } from './TransactionList'
 
@@ -41,7 +41,7 @@ test('shows an error when the API is down', async () => {
 // A fake API with two transactions. A DELETE gets the status the test chose,
 // and unless that is a 502, the transaction is gone from then on.
 function renderAppWithFakeApi(deleteStatus: number) {
-  let transactions: TransactionRead[] = [
+  let transactions: TransactionOut[] = [
     { id: '1', amount: 1500, kind: 'expense', date: '1989-11-09', description: 'Lunch' },
     { id: '2', amount: 100000, kind: 'expense', date: '1989-11-15', description: 'Rent' },
   ]
@@ -54,7 +54,7 @@ function renderAppWithFakeApi(deleteStatus: number) {
     }
     if (String(url).includes('/summary')) {
       const expenses = transactions.length === 2 ? 101500 : 100000
-      const summary: MonthSummary = { month: '1989-11', income: 0, expenses, balance: -expenses }
+      const summary: MonthSummaryOut = { month: '1989-11', income: 0, expenses, balance: -expenses }
       return new Response(JSON.stringify(summary), { status: 200 })
     }
     return new Response(JSON.stringify(transactions), { status: 200 })

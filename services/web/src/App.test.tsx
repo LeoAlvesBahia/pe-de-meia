@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { MonthSummary, TransactionRead } from './api'
+import type { MonthSummaryOut, TransactionOut } from './api'
 import App from './App'
 
 // What the fake API answers for each URL. July 1969: Apollo 11 launches on the
 // 16th and lands on the moon on the 20th.
-const answers: Record<string, MonthSummary | TransactionRead[]> = {
+const answers: Record<string, MonthSummaryOut | TransactionOut[]> = {
   '/api/transactions/summary?month=1969-07': { month: '1969-07', income: 500000, expenses: 123450, balance: 376550 },
   '/api/transactions?month=1969-07': [
     { id: '1', amount: 500000, kind: 'income', date: '1969-07-16', description: 'Salary' },
