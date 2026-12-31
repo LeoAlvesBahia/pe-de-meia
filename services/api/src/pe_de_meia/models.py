@@ -1,5 +1,6 @@
 import datetime
 import enum
+import secrets
 import uuid
 
 from sqlalchemy import CheckConstraint, Enum, Index, MetaData, text
@@ -40,7 +41,7 @@ class Transaction(Base):
 
 class User(Base):
     __tablename__ = "users"
-    # "Ana" and "ana" are the same person, so only one of them can exist.
+    # "Sabrina" and "sabrina" are the same person, so only one of them can exist.
     __table_args__ = (
         Index("uq_users_username_lower", text("lower(username)"), unique=True),
     )
@@ -49,3 +50,5 @@ class User(Base):
     username: Mapped[str]
     password_hash: Mapped[str]
     is_admin: Mapped[bool]
+    # Signs this person's logins. A new key ends all the old ones.
+    token_key: Mapped[str] = mapped_column(default=secrets.token_hex)

@@ -42,3 +42,9 @@ class UserRead(BaseModel):
     id: uuid.UUID
     username: str
     is_admin: bool
+
+
+class LoginRequest(BaseModel):
+    username: Annotated[str, StringConstraints(strip_whitespace=True)]
+    password: str = Field(max_length=128)
+    remember_me: bool = False
