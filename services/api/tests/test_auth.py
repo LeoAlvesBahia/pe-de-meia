@@ -72,3 +72,16 @@ async def test_expired_jwt(client: AsyncClient, sabrina: User) -> None:
     me = await client.get("/auth/me")
 
     assert me.status_code == 401
+
+
+async def test_log_out(client: AsyncClient, sabrina: User) -> None:
+    await client.post(
+        "/auth/login", json={"username": "Sabrina", "password": "sabrina-password"}
+    )
+    before = await client.get("/auth/me")
+    logout = await client.post("/auth/logout")
+    after = await client.get("/auth/me")
+
+    assert before.status_code == 200
+    assert logout.status_code == 204
+    assert after.status_code == 401
