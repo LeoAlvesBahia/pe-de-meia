@@ -1,28 +1,28 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { MonthSummary, TransactionCreate, TransactionRead } from './api'
+import type { MonthSummaryOut, TransactionIn, TransactionOut } from './api'
 import App from './App'
 import { TransactionForm } from './TransactionForm'
 
 // A fake API that keeps what the form sends. It starts empty, unless the test
 // fills it. Every transaction here is an income.
-let saved: TransactionRead[] = []
+let saved: TransactionOut[] = []
 
 async function fakeApi(url: unknown, options?: RequestInit) {
   if (options?.method === 'POST') {
-    const sent: TransactionCreate = JSON.parse(String(options.body))
+    const sent: TransactionIn = JSON.parse(String(options.body))
     saved.push({ id: '1', ...sent })
     return new Response('{}', { status: 201 })
   }
   if (options?.method === 'PUT') {
-    const sent: TransactionCreate = JSON.parse(String(options.body))
+    const sent: TransactionIn = JSON.parse(String(options.body))
     saved = saved.map((old) => (url === `/api/transactions/${old.id}` ? { id: old.id, ...sent } : old))
     return new Response('{}', { status: 200 })
   }
   if (String(url).includes('/summary')) {
     const income = saved.reduce((total, { amount }) => total + amount, 0)
-    const summary: MonthSummary = { month: '1994-07', income, expenses: 0, balance: income }
+    const summary: MonthSummaryOut = { month: '1994-07', income, expenses: 0, balance: income }
     return new Response(JSON.stringify(summary), { status: 200 })
   }
   return new Response(JSON.stringify(saved), { status: 200 })

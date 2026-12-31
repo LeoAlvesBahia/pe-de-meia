@@ -26,21 +26,21 @@ export const Kind = {
   expense: 'expense',
 } as const;
 
-export interface LoginRequest {
+export interface LoginIn {
   username: string;
   /** @maxLength 128 */
   password: string;
   remember_me?: boolean;
 }
 
-export interface MonthSummary {
+export interface MonthSummaryOut {
   month: string;
   income: number;
   expenses: number;
   balance: number;
 }
 
-export interface TransactionCreate {
+export interface TransactionIn {
   /** @exclusiveMinimum 0 */
   amount: number;
   kind: Kind;
@@ -48,7 +48,7 @@ export interface TransactionCreate {
   description?: string | null;
 }
 
-export interface TransactionRead {
+export interface TransactionOut {
   /** @exclusiveMinimum 0 */
   amount: number;
   kind: Kind;
@@ -57,7 +57,7 @@ export interface TransactionRead {
   id: string;
 }
 
-export interface UserCreate {
+export interface UserIn {
   /**
      * @minLength 2
      * @maxLength 50
@@ -70,7 +70,7 @@ export interface UserCreate {
   password: string;
 }
 
-export interface UserRead {
+export interface UserOut {
   id: string;
   username: string;
   is_admin: boolean;
@@ -149,12 +149,12 @@ export const getLogInUrl = () => {
 /**
  * @summary Log In
  */
-export const logIn = async (loginRequest: LoginRequest, options?: RequestInit): Promise<logInResponse> => {
+export const logIn = async (loginIn: LoginIn, options?: RequestInit): Promise<logInResponse> => {
 
   const res = await fetch(getLogInUrl(),
   {
     ...options,
-    ...jsonRequestOptions('POST', loginRequest, options?.headers)
+    ...jsonRequestOptions('POST', loginIn, options?.headers)
   }
 )
 
@@ -211,7 +211,7 @@ export const logOut = async ( options?: RequestInit): Promise<logOutResponse> =>
 
 
 export type whoAmIResponse200 = {
-  data: UserRead
+  data: UserOut
   status: 200
 }
 
@@ -266,7 +266,7 @@ export const whoAmI = async ( options?: RequestInit): Promise<whoAmIResponse> =>
 
 
 export type createTransactionResponse201 = {
-  data: TransactionRead
+  data: TransactionOut
   status: 201
 }
 
@@ -295,12 +295,12 @@ export const getCreateTransactionUrl = () => {
 /**
  * @summary Create Transaction
  */
-export const createTransaction = async (transactionCreate: TransactionCreate, options?: RequestInit): Promise<createTransactionResponse> => {
+export const createTransaction = async (transactionIn: TransactionIn, options?: RequestInit): Promise<createTransactionResponse> => {
 
   const res = await fetch(getCreateTransactionUrl(),
   {
     ...options,
-    ...jsonRequestOptions('POST', transactionCreate, options?.headers)
+    ...jsonRequestOptions('POST', transactionIn, options?.headers)
   }
 )
 
@@ -314,7 +314,7 @@ export const createTransaction = async (transactionCreate: TransactionCreate, op
 
 
 export type listTransactionsResponse200 = {
-  data: TransactionRead[]
+  data: TransactionOut[]
   status: 200
 }
 
@@ -371,7 +371,7 @@ export const listTransactions = async (params: ListTransactionsParams, options?:
 
 
 export type monthSummaryResponse200 = {
-  data: MonthSummary
+  data: MonthSummaryOut
   status: 200
 }
 
@@ -483,7 +483,7 @@ export const deleteTransaction = async (transactionId: string, options?: Request
 
 
 export type editTransactionResponse200 = {
-  data: TransactionRead
+  data: TransactionOut
   status: 200
 }
 
@@ -518,12 +518,12 @@ export const getEditTransactionUrl = (transactionId: string,) => {
  * @summary Edit Transaction
  */
 export const editTransaction = async (transactionId: string,
-    transactionCreate: TransactionCreate, options?: RequestInit): Promise<editTransactionResponse> => {
+    transactionIn: TransactionIn, options?: RequestInit): Promise<editTransactionResponse> => {
 
   const res = await fetch(getEditTransactionUrl(transactionId),
   {
     ...options,
-    ...jsonRequestOptions('PUT', transactionCreate, options?.headers)
+    ...jsonRequestOptions('PUT', transactionIn, options?.headers)
   }
 )
 
@@ -537,7 +537,7 @@ export const editTransaction = async (transactionId: string,
 
 
 export type createFirstUserResponse201 = {
-  data: UserRead
+  data: UserOut
   status: 201
 }
 
@@ -571,12 +571,12 @@ export const getCreateFirstUserUrl = () => {
 /**
  * @summary Create First User
  */
-export const createFirstUser = async (userCreate: UserCreate, options?: RequestInit): Promise<createFirstUserResponse> => {
+export const createFirstUser = async (userIn: UserIn, options?: RequestInit): Promise<createFirstUserResponse> => {
 
   const res = await fetch(getCreateFirstUserUrl(),
   {
     ...options,
-    ...jsonRequestOptions('POST', userCreate, options?.headers)
+    ...jsonRequestOptions('POST', userIn, options?.headers)
   }
 )
 

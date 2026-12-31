@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from pe_de_meia.db import get_session
 from pe_de_meia.models import Kind, Transaction
-from pe_de_meia.schemas import MonthSummary, TransactionCreate, TransactionRead
+from pe_de_meia.schemas import MonthSummaryOut, TransactionIn, TransactionOut
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -28,9 +28,9 @@ def month_bounds(month: str) -> tuple[datetime.date, datetime.date]:
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_transaction(
-    data: TransactionCreate,
+    data: TransactionIn,
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> TransactionRead:
+) -> TransactionOut:
     transaction = Transaction(
         amount=data.amount,
         kind=data.kind,
@@ -39,14 +39,14 @@ async def create_transaction(
     )
     session.add(transaction)
     await session.commit()
-    return TransactionRead.model_validate(transaction)
+    return TransactionOut.model_validate(transaction)
 
 
 @router.get("")
 async def list_transactions(
     month: Annotated[str, Query(pattern=MONTH_PATTERN)],
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> list[TransactionRead]:
+) -> list[TransactionOut]:
     first_day, next_month = month_bounds(month)
     query = (
         select(Transaction)
@@ -55,14 +55,14 @@ async def list_transactions(
         .order_by(Transaction.date, Transaction.id)
     )
     transactions = await session.scalars(query)
-    return [TransactionRead.model_validate(t) for t in transactions]
+    return [TransactionOut.model_validate(t) for t in transactions]
 
 
 @router.get("/summary")
 async def month_summary(
     month: Annotated[str, Query(pattern=MONTH_PATTERN)],
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> MonthSummary:
+) -> MonthSummaryOut:
     first_day, next_month = month_bounds(month)
     query = (
         select(Transaction.kind, func.sum(Transaction.amount))
@@ -73,7 +73,7 @@ async def month_summary(
     totals = {kind: total for kind, total in result}
     income = totals.get(Kind.income, 0)
     expenses = totals.get(Kind.expense, 0)
-    return MonthSummary(
+    return MonthSummaryOut(
         month=month, income=income, expenses=expenses, balance=income - expenses
     )
 
@@ -102,9 +102,9 @@ async def delete_transaction(
 )
 async def edit_transaction(
     transaction_id: uuid.UUID,
-    data: TransactionCreate,
+    data: TransactionIn,
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> TransactionRead:
+) -> TransactionOut:
     transaction = await session.get(Transaction, transaction_id)
     if transaction is None:
         raise HTTPException(
@@ -115,4 +115,4 @@ async def edit_transaction(
     transaction.date = data.date
     transaction.description = data.description
     await session.commit()
-    return TransactionRead.model_validate(transaction)
+    return TransactionOut.model_validate(transaction)

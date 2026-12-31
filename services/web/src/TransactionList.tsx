@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { deleteTransaction, listTransactions, type TransactionRead } from './api'
+import { deleteTransaction, listTransactions, type TransactionOut } from './api'
 import { formatAmount } from './money'
 
 async function fetchTransactions(month: string) {
@@ -31,7 +31,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
 
 type TransactionListProps = {
   month: string
-  onEdit: (transaction: TransactionRead) => void
+  onEdit: (transaction: TransactionOut) => void
 }
 
 export function TransactionList({ month, onEdit }: TransactionListProps) {
@@ -50,7 +50,7 @@ export function TransactionList({ month, onEdit }: TransactionListProps) {
     },
   })
 
-  function confirmDelete(transaction: TransactionRead) {
+  function confirmDelete(transaction: TransactionOut) {
     const amount = formatAmount(transaction.amount)
     const confirmed = window.confirm(`Delete this transaction of ${amount}?`)
     if (confirmed) {
